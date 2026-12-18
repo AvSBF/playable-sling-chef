@@ -1,0 +1,643 @@
+[gd_scene format=3 uid="uid://csts2ewucdanq"]
+
+[ext_resource type="Texture2D" uid="uid://dv8b6616px5rg" path="res://art/svg/kitchen-wall.svg" id="1_wall"]
+[ext_resource type="Texture2D" uid="uid://b3xtrb3w3p082" path="res://art/svg/kitchen-floor.svg" id="2_floor"]
+[ext_resource type="Texture2D" uid="uid://dks5a2uc2fecp" path="res://art/svg/shelf.svg" id="3_shelf"]
+[ext_resource type="Texture2D" uid="uid://cshqitp5f5t1t" path="res://art/svg/jar-teal.svg" id="4_jar_teal"]
+[ext_resource type="Texture2D" uid="uid://dn7mdglepqsij" path="res://art/svg/jar-yellow.svg" id="5_jar_yellow"]
+[ext_resource type="Texture2D" uid="uid://do8rrt30w8yfc" path="res://art/svg/jar-tomato.svg" id="6_jar_tomato"]
+[ext_resource type="Texture2D" uid="uid://efgbme5j6o4r" path="res://art/svg/jar-dark-teal.svg" id="7_jar_dark"]
+[ext_resource type="Texture2D" uid="uid://c4e2wgaod21wx" path="res://art/ui/score-bg.svg" id="8_score"]
+[ext_resource type="Texture2D" uid="uid://c7hkuly2q2w45" path="res://art/svg/ui-timer-bg.svg" id="9_timer"]
+[ext_resource type="Texture2D" uid="uid://cf6gbuaxe6u3v" path="res://art/ui/combo-bg.svg" id="10_combo"]
+[ext_resource type="Texture2D" uid="uid://dvkda2xay4q7g" path="res://art/sprites/chef.svg" id="11_chef"]
+[ext_resource type="Texture2D" uid="uid://bucinypuavu6j" path="res://art/sprites/dumpling.svg" id="12_dumpling"]
+[ext_resource type="Texture2D" uid="uid://ckybydma6yxyc" path="res://art/sprites/bowl.svg" id="13_bowl"]
+[ext_resource type="Texture2D" uid="uid://c1q7btthos844" path="res://art/svg/target-ring.svg" id="14_target"]
+[ext_resource type="Texture2D" uid="uid://d28bv1x6gfwj3" path="res://art/svg/throw-trajectory.svg" id="15_trajectory"]
+[ext_resource type="Texture2D" uid="uid://cv8f7cfk43s1o" path="res://art/svg/hint-hand.svg" id="16_hand"]
+[ext_resource type="Texture2D" uid="uid://0bwhqqw20a74" path="res://art/svg/hint-arrow.svg" id="17_arrow"]
+[ext_resource type="Texture2D" uid="uid://csv0b44punema" path="res://art/svg/ui-cta-bg.svg" id="18_cta"]
+[ext_resource type="Texture2D" uid="uid://bewign4hy7s1e" path="res://art/svg/ui-secondary-cta-bg.svg" id="19_secondary"]
+[ext_resource type="Texture2D" uid="uid://d1t5roohgyj1l" path="res://art/sprites/star.svg" id="20_star"]
+[ext_resource type="Script" uid="uid://dw6tabdofseh5" path="res://scripts/sling_chef.gd" id="22_script"]
+[ext_resource type="Texture2D" uid="uid://760lott1uge8" path="res://art/svg/endcard-background.svg" id="23_endcard_background"]
+[ext_resource type="Texture2D" uid="uid://bdwagxruonfka" path="res://art/svg/endcard-decoration.svg" id="24_endcard_decoration"]
+[ext_resource type="Texture2D" uid="uid://daujvwckb4vrf" path="res://art/svg/kitchen-steam.svg" id="25_kitchen_steam"]
+[ext_resource type="Texture2D" uid="uid://cusd43duuf571" path="res://art/svg/ui-score-star.svg" id="26_score_star"]
+[ext_resource type="AudioStream" uid="uid://4ka0dsbelqe2" path="res://art/audio/pull.mp3" id="27_pull"]
+[ext_resource type="AudioStream" uid="uid://clll274eccbtq" path="res://art/audio/launch.mp3" id="28_launch"]
+[ext_resource type="AudioStream" uid="uid://bohbvmcl87jts" path="res://art/audio/hit.mp3" id="29_hit"]
+[ext_resource type="AudioStream" uid="uid://2qumgey31y3i" path="res://art/audio/miss.mp3" id="30_miss"]
+[ext_resource type="AudioStream" uid="uid://xn7bkq2tm2y5" path="res://art/audio/combo.mp3" id="31_combo_sfx"]
+[ext_resource type="AudioStream" uid="uid://drr4ymcgi00f" path="res://art/audio/endcard.mp3" id="32_endcard"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_bowl_rim"]
+friction = 0.2
+bounce = 0.85
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rim"]
+size = Vector2(26, 69)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bottom"]
+size = Vector2(230, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_score_zone"]
+size = Vector2(164, 82)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_projectile"]
+radius = 38.0
+
+[node name="SlingChefPreview" type="Control" unique_id=364289926]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("22_script")
+store_url = "https://example.com/sling-chef"
+
+[node name="Audio" type="Node" parent="." unique_id=1307544896]
+
+[node name="Pull" type="AudioStreamPlayer" parent="Audio" unique_id=220849034]
+stream = ExtResource("27_pull")
+volume_db = -5.0
+
+[node name="Launch" type="AudioStreamPlayer" parent="Audio" unique_id=1807397518]
+stream = ExtResource("28_launch")
+volume_db = -4.0
+
+[node name="Hit" type="AudioStreamPlayer" parent="Audio" unique_id=998816990]
+stream = ExtResource("29_hit")
+volume_db = -4.0
+
+[node name="Miss" type="AudioStreamPlayer" parent="Audio" unique_id=669015096]
+stream = ExtResource("30_miss")
+volume_db = -6.0
+
+[node name="Combo" type="AudioStreamPlayer" parent="Audio" unique_id=1930301267]
+stream = ExtResource("31_combo_sfx")
+volume_db = -5.0
+
+[node name="EndCard" type="AudioStreamPlayer" parent="Audio" unique_id=1703778017]
+stream = ExtResource("32_endcard")
+volume_db = -5.0
+
+[node name="Environment" type="Control" parent="." unique_id=760597661]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Wall" type="TextureRect" parent="Environment" unique_id=1339925871]
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 800.0
+texture = ExtResource("1_wall")
+expand_mode = 1
+
+[node name="Floor" type="TextureRect" parent="Environment" unique_id=1735928928]
+layout_mode = 0
+offset_top = 800.0
+offset_right = 1920.0
+offset_bottom = 1080.0
+texture = ExtResource("2_floor")
+expand_mode = 1
+
+[node name="SteamLeft" type="TextureRect" parent="Environment" unique_id=1280522505]
+layout_mode = 0
+offset_left = 120.0
+offset_top = 530.0
+offset_right = 270.0
+offset_bottom = 730.0
+texture = ExtResource("25_kitchen_steam")
+expand_mode = 1
+
+[node name="SteamRight" type="TextureRect" parent="Environment" unique_id=2012589114]
+layout_mode = 0
+offset_left = 1170.0
+offset_top = 450.0
+offset_right = 1320.0
+offset_bottom = 650.0
+texture = ExtResource("25_kitchen_steam")
+expand_mode = 1
+
+[node name="TopShelf" type="Control" parent="Environment" unique_id=1933322627]
+anchors_preset = 0
+offset_left = 1460.0
+offset_top = 176.0
+offset_right = 1820.0
+offset_bottom = 266.0
+mouse_filter = 2
+
+[node name="Shelf" type="TextureRect" parent="Environment/TopShelf" unique_id=1289247048]
+layout_mode = 0
+offset_top = 74.0
+offset_right = 360.0
+offset_bottom = 90.0
+texture = ExtResource("3_shelf")
+expand_mode = 1
+
+[node name="JarTeal" type="TextureRect" parent="Environment/TopShelf" unique_id=1953208568]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 10.0
+offset_right = 92.0
+offset_bottom = 74.0
+texture = ExtResource("4_jar_teal")
+expand_mode = 1
+
+[node name="JarYellow" type="TextureRect" parent="Environment/TopShelf" unique_id=1725111838]
+layout_mode = 0
+offset_left = 110.0
+offset_top = 24.0
+offset_right = 154.0
+offset_bottom = 74.0
+texture = ExtResource("5_jar_yellow")
+expand_mode = 1
+
+[node name="JarTomato" type="TextureRect" parent="Environment/TopShelf" unique_id=1456776353]
+layout_mode = 0
+offset_left = 170.0
+offset_right = 226.0
+offset_bottom = 74.0
+texture = ExtResource("6_jar_tomato")
+expand_mode = 1
+
+[node name="JarDarkTeal" type="TextureRect" parent="Environment/TopShelf" unique_id=1188238505]
+layout_mode = 0
+offset_left = 246.0
+offset_top = 20.0
+offset_right = 294.0
+offset_bottom = 74.0
+texture = ExtResource("7_jar_dark")
+expand_mode = 1
+
+[node name="Gameplay" type="Control" parent="." unique_id=1546723718]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Target" type="Control" parent="Gameplay" unique_id=2135221509]
+anchors_preset = 0
+offset_left = 1380.0
+offset_top = 470.0
+offset_right = 1680.0
+offset_bottom = 800.0
+mouse_filter = 2
+
+[node name="Ring" type="TextureRect" parent="Gameplay/Target" unique_id=99592932]
+layout_mode = 0
+offset_left = 20.0
+offset_right = 280.0
+offset_bottom = 260.0
+texture = ExtResource("14_target")
+expand_mode = 1
+
+[node name="Bowl" type="TextureRect" parent="Gameplay/Target" unique_id=772180463]
+layout_mode = 0
+offset_top = 30.0
+offset_right = 300.0
+offset_bottom = 330.0
+texture = ExtResource("13_bowl")
+expand_mode = 1
+
+[node name="HitFlash" type="TextureRect" parent="Gameplay/Target" unique_id=1218944775]
+visible = false
+layout_mode = 0
+offset_left = 102.0
+offset_top = 82.0
+offset_right = 198.0
+offset_bottom = 178.0
+texture = ExtResource("20_star")
+expand_mode = 1
+
+[node name="PhysicsBody" type="StaticBody2D" parent="Gameplay/Target" unique_id=733980421]
+collision_layer = 2
+physics_material_override = SubResource("PhysicsMaterial_bowl_rim")
+
+[node name="LeftRim" type="CollisionShape2D" parent="Gameplay/Target/PhysicsBody" unique_id=1295033045]
+position = Vector2(55, 195.5)
+shape = SubResource("RectangleShape2D_rim")
+
+[node name="RightRim" type="CollisionShape2D" parent="Gameplay/Target/PhysicsBody" unique_id=379688891]
+position = Vector2(245, 195)
+shape = SubResource("RectangleShape2D_rim")
+
+[node name="Bottom" type="CollisionShape2D" parent="Gameplay/Target/PhysicsBody" unique_id=1246991475]
+position = Vector2(150, 235)
+shape = SubResource("RectangleShape2D_bottom")
+
+[node name="ScoreZone" type="Area2D" parent="Gameplay/Target" unique_id=2093982586]
+collision_layer = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Gameplay/Target/ScoreZone" unique_id=1714807687]
+position = Vector2(150, 194)
+shape = SubResource("RectangleShape2D_score_zone")
+
+[node name="AimGuide" type="Control" parent="Gameplay" unique_id=1120741639]
+anchors_preset = 0
+offset_left = 680.0
+offset_top = 320.0
+offset_right = 1480.0
+offset_bottom = 885.0
+mouse_filter = 2
+
+[node name="Trajectory" type="TextureRect" parent="Gameplay/AimGuide" unique_id=755770615]
+layout_mode = 0
+offset_right = 800.0
+offset_bottom = 440.0
+texture = ExtResource("15_trajectory")
+expand_mode = 1
+
+[node name="TrajectoryLine" type="Line2D" parent="Gameplay/AimGuide" unique_id=1150729976]
+visible = false
+width = 8.0
+default_color = Color(0.898039, 0.32549, 0.239216, 0.85)
+antialiased = true
+
+[node name="HintHand" type="TextureRect" parent="Gameplay/AimGuide" unique_id=2097114475]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 460.0
+offset_right = 200.0
+offset_bottom = 560.0
+texture = ExtResource("16_hand")
+expand_mode = 1
+
+[node name="HintArrow" type="TextureRect" parent="Gameplay/AimGuide" unique_id=495743081]
+layout_mode = 0
+offset_left = 150.0
+offset_top = 415.0
+offset_right = 230.0
+offset_bottom = 495.0
+texture = ExtResource("17_arrow")
+expand_mode = 1
+
+[node name="HintText" type="Label" parent="Gameplay/AimGuide" unique_id=287735493]
+layout_mode = 0
+offset_left = -8.0
+offset_top = 565.0
+offset_right = 332.0
+offset_bottom = 605.0
+theme_override_colors/font_color = Color(0.698039, 0.227451, 0.160784, 1)
+theme_override_font_sizes/font_size = 22
+text = "Swipe back and release"
+horizontal_alignment = 1
+
+[node name="Launcher" type="Control" parent="Gameplay" unique_id=866956690]
+anchors_preset = 0
+offset_left = 300.0
+offset_top = 400.0
+offset_right = 740.0
+offset_bottom = 840.0
+mouse_filter = 2
+
+[node name="Chef" type="TextureRect" parent="Gameplay/Launcher" unique_id=1142268808]
+layout_mode = 0
+offset_right = 440.0
+offset_bottom = 440.0
+texture = ExtResource("11_chef")
+expand_mode = 1
+
+[node name="ProjectileBody" type="RigidBody2D" parent="Gameplay" unique_id=567981363]
+position = Vector2(735, 735)
+collision_mask = 2
+gravity_scale = 1.3
+freeze = true
+continuous_cd = 2
+contact_monitor = true
+max_contacts_reported = 1
+
+[node name="Art" type="TextureRect" parent="Gameplay/ProjectileBody" unique_id=1629595246]
+offset_left = -45.0
+offset_top = -45.0
+offset_right = 45.0
+offset_bottom = 45.0
+mouse_filter = 2
+texture = ExtResource("12_dumpling")
+expand_mode = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Gameplay/ProjectileBody" unique_id=367400305]
+shape = SubResource("CircleShape2D_projectile")
+
+[node name="HUD" type="Control" parent="." unique_id=620148759]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Score" type="Control" parent="HUD" unique_id=675951482]
+anchors_preset = 0
+offset_left = 160.0
+offset_top = 120.0
+offset_right = 460.0
+offset_bottom = 220.0
+mouse_filter = 2
+
+[node name="Background" type="TextureRect" parent="HUD/Score" unique_id=1009475191]
+layout_mode = 0
+offset_right = 300.0
+offset_bottom = 100.0
+texture = ExtResource("8_score")
+expand_mode = 1
+
+[node name="Value" type="Label" parent="HUD/Score" unique_id=1397729943]
+layout_mode = 0
+offset_left = 95.0
+offset_top = 19.0
+offset_right = 280.0
+offset_bottom = 83.0
+theme_override_colors/font_color = Color(0.133333, 0.133333, 0.133333, 1)
+theme_override_font_sizes/font_size = 40
+text = "1 250"
+vertical_alignment = 1
+
+[node name="ScoreStar" type="TextureRect" parent="HUD/Score" unique_id=720501044]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 26.0
+offset_right = 72.0
+offset_bottom = 74.0
+texture = ExtResource("26_score_star")
+expand_mode = 1
+
+[node name="Timer" type="Control" parent="HUD" unique_id=909904548]
+anchors_preset = 0
+offset_left = 1520.0
+offset_top = 120.0
+offset_right = 1760.0
+offset_bottom = 220.0
+mouse_filter = 2
+
+[node name="Background" type="TextureRect" parent="HUD/Timer" unique_id=630408780]
+layout_mode = 0
+offset_right = 240.0
+offset_bottom = 100.0
+texture = ExtResource("9_timer")
+expand_mode = 1
+
+[node name="Value" type="Label" parent="HUD/Timer" unique_id=92403353]
+layout_mode = 0
+offset_left = 95.0
+offset_top = 18.0
+offset_right = 228.0
+offset_bottom = 84.0
+theme_override_colors/font_color = Color(0.133333, 0.133333, 0.133333, 1)
+theme_override_font_sizes/font_size = 44
+text = "0:12"
+vertical_alignment = 1
+
+[node name="Combo" type="Control" parent="HUD" unique_id=1276324053]
+anchors_preset = 0
+offset_left = 930.0
+offset_top = 220.0
+offset_right = 1150.0
+offset_bottom = 394.0
+mouse_filter = 2
+
+[node name="Background" type="TextureRect" parent="HUD/Combo" unique_id=980551722]
+layout_mode = 0
+offset_right = 220.0
+offset_bottom = 84.0
+texture = ExtResource("10_combo")
+expand_mode = 1
+
+[node name="Text" type="Label" parent="HUD/Combo" unique_id=982608939]
+layout_mode = 0
+offset_top = 10.0
+offset_right = 220.0
+offset_bottom = 74.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
+text = "COMBO ×3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Stars" type="Control" parent="HUD/Combo" unique_id=86966965]
+anchors_preset = 0
+offset_top = 104.0
+offset_right = 220.0
+offset_bottom = 168.0
+mouse_filter = 2
+
+[node name="First" type="TextureRect" parent="HUD/Combo/Stars" unique_id=1520263536]
+layout_mode = 0
+offset_right = 64.0
+offset_bottom = 64.0
+texture = ExtResource("20_star")
+expand_mode = 1
+
+[node name="Second" type="TextureRect" parent="HUD/Combo/Stars" unique_id=1410210692]
+layout_mode = 0
+offset_left = 78.0
+offset_right = 142.0
+offset_bottom = 64.0
+texture = ExtResource("20_star")
+expand_mode = 1
+
+[node name="Third" type="TextureRect" parent="HUD/Combo/Stars" unique_id=374668633]
+layout_mode = 0
+offset_left = 156.0
+offset_right = 220.0
+offset_bottom = 64.0
+texture = ExtResource("20_star")
+expand_mode = 1
+
+[node name="Mute" type="Control" parent="." unique_id=660618625]
+anchors_preset = 0
+offset_left = 1410.0
+offset_top = 120.0
+offset_right = 1500.0
+offset_bottom = 210.0
+mouse_filter = 2
+
+[node name="Background" type="ColorRect" parent="Mute" unique_id=541877320]
+layout_mode = 0
+offset_right = 90.0
+offset_bottom = 90.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.92)
+
+[node name="Label" type="Label" parent="Mute" unique_id=879707901]
+layout_mode = 0
+offset_right = 90.0
+offset_bottom = 90.0
+theme_override_colors/font_color = Color(0.898039, 0.32549, 0.239216, 1)
+theme_override_font_sizes/font_size = 40
+text = "♪"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CTA" type="Control" parent="." unique_id=1463142214]
+anchors_preset = 0
+offset_left = 1280.0
+offset_top = 840.0
+offset_right = 1800.0
+offset_bottom = 960.0
+
+[node name="Background" type="TextureRect" parent="CTA" unique_id=1936807341]
+layout_mode = 0
+offset_right = 520.0
+offset_bottom = 120.0
+texture = ExtResource("18_cta")
+expand_mode = 1
+
+[node name="Text" type="Label" parent="CTA" unique_id=1570938825]
+layout_mode = 0
+offset_top = 17.0
+offset_right = 520.0
+offset_bottom = 103.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 44
+text = "INSTALL"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EndCard" type="Control" parent="." unique_id=1012603352]
+visible = false
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+
+[node name="Background" type="TextureRect" parent="EndCard" unique_id=1121909440]
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+texture = ExtResource("23_endcard_background")
+expand_mode = 1
+
+[node name="DecorationLeft" type="TextureRect" parent="EndCard" unique_id=108582964]
+layout_mode = 0
+offset_left = -30.0
+offset_top = 100.0
+offset_right = 370.0
+offset_bottom = 500.0
+mouse_filter = 2
+texture = ExtResource("24_endcard_decoration")
+expand_mode = 1
+
+[node name="DecorationRight" type="TextureRect" parent="EndCard" unique_id=1430009994]
+layout_mode = 0
+offset_left = 1550.0
+offset_top = 570.0
+offset_right = 1950.0
+offset_bottom = 970.0
+mouse_filter = 2
+texture = ExtResource("24_endcard_decoration")
+expand_mode = 1
+
+[node name="Content" type="Control" parent="EndCard" unique_id=2125328829]
+anchors_preset = 0
+offset_left = 360.0
+offset_top = 350.0
+offset_right = 1560.0
+offset_bottom = 730.0
+mouse_filter = 2
+
+[node name="Panel" type="ColorRect" parent="EndCard/Content" unique_id=212761710]
+layout_mode = 0
+offset_right = 1200.0
+offset_bottom = 380.0
+color = Color(0.133333, 0.133333, 0.133333, 0.9)
+
+[node name="GameIcon" type="Control" parent="EndCard/Content" unique_id=112501580]
+anchors_preset = 0
+offset_left = 90.0
+offset_top = 90.0
+offset_right = 290.0
+offset_bottom = 290.0
+mouse_filter = 2
+
+[node name="Background" type="ColorRect" parent="EndCard/Content/GameIcon" unique_id=448476330]
+layout_mode = 0
+offset_right = 200.0
+offset_bottom = 200.0
+color = Color(0.898039, 0.32549, 0.239216, 1)
+
+[node name="Chef" type="TextureRect" parent="EndCard/Content/GameIcon" unique_id=1365391219]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 190.0
+offset_bottom = 190.0
+texture = ExtResource("11_chef")
+expand_mode = 1
+
+[node name="Copy" type="Control" parent="EndCard/Content" unique_id=77572394]
+anchors_preset = 0
+offset_left = 340.0
+offset_top = 88.0
+offset_right = 840.0
+offset_bottom = 208.0
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="EndCard/Content/Copy" unique_id=163448178]
+layout_mode = 0
+offset_right = 500.0
+offset_bottom = 72.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 48
+text = "Sling Chef"
+vertical_alignment = 1
+
+[node name="Subtitle" type="Label" parent="EndCard/Content/Copy" unique_id=1665167960]
+layout_mode = 0
+offset_top = 77.0
+offset_right = 500.0
+offset_bottom = 120.0
+theme_override_colors/font_color = Color(0.94902, 0.85098, 0.721569, 1)
+theme_override_font_sizes/font_size = 26
+text = "Free to play"
+vertical_alignment = 1
+
+[node name="InstallCTA" type="Control" parent="EndCard/Content" unique_id=1362377040]
+anchors_preset = 0
+offset_left = 610.0
+offset_top = 220.0
+offset_right = 1130.0
+offset_bottom = 340.0
+mouse_filter = 2
+
+[node name="Background" type="TextureRect" parent="EndCard/Content/InstallCTA" unique_id=440961951]
+layout_mode = 0
+offset_right = 520.0
+offset_bottom = 120.0
+texture = ExtResource("18_cta")
+expand_mode = 1
+
+[node name="Text" type="Label" parent="EndCard/Content/InstallCTA" unique_id=326792748]
+layout_mode = 0
+offset_top = 17.0
+offset_right = 520.0
+offset_bottom = 103.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 44
+text = "INSTALL"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MoreGamesCTA" type="Control" parent="EndCard/Content" unique_id=2025190954]
+anchors_preset = 0
+offset_left = 340.0
+offset_top = 230.0
+offset_right = 580.0
+offset_bottom = 295.0
+mouse_filter = 2
+
+[node name="Background" type="TextureRect" parent="EndCard/Content/MoreGamesCTA" unique_id=2076733057]
+layout_mode = 0
+offset_right = 240.0
+offset_bottom = 65.0
+texture = ExtResource("19_secondary")
+expand_mode = 1
+
+[node name="Text" type="Label" parent="EndCard/Content/MoreGamesCTA" unique_id=1730889466]
+layout_mode = 0
+offset_top = 6.0
+offset_right = 240.0
+offset_bottom = 59.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "MORE GAMES"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[connection signal="body_entered" from="Gameplay/Target/ScoreZone" to="." method="_on_score_zone_body_entered"]

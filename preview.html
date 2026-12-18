@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Sling Chef - 1920x1080 preview</title>
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #111; }
+iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: top left; }
+</style>
+</head>
+<body>
+<iframe id="game" src="index.html"></iframe>
+<script>
+const frame = document.getElementById("game");
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  frame.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+}
+addEventListener("resize", fit);
+fit();
+</script>
+</body>
+</html>

@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Sling Chef</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: linear-gradient(#fff9ef, #f2d9b8); font-family: "Segoe UI", Arial, sans-serif; touch-action: none; user-select: none; }
+#safe { position: fixed; inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); overflow: hidden; }
+#stage { position: absolute; width: 1920px; height: 1080px; transform-origin: top left; overflow: hidden; background: #f6ead7; }
+#stage * { position: absolute; }
+.bg { background-repeat: no-repeat; background-position: center; background-size: 100% 100%; }
+img.bg2 { -webkit-user-drag: none; pointer-events: none; }
+
+#wall { left: 0; top: 0; width: 1920px; height: 800px; background-image: url(@@wall@@); }
+#floor { left: 0; top: 800px; width: 1920px; height: 280px; background-image: url(@@floor@@); }
+#steamL, #steamR { width: 150px; height: 200px; background-image: url(@@steam@@); opacity: .3; animation: steam 5.2s ease-in-out infinite alternate; }
+#steamL { left: 120px; top: 530px; }
+#steamR { left: 1170px; top: 450px; animation-duration: 4.4s; animation-delay: -1.6s; opacity: .26; }
+@keyframes steam { from { transform: translateY(10px); opacity: .2; } to { transform: translateY(-12px); opacity: .34; } }
+
+#shelf { left: 1460px; top: 250px; width: 360px; height: 16px; background-image: url(@@shelf@@); }
+#jarTeal { left: 1500px; top: 186px; width: 52px; height: 64px; background-image: url(@@jarTeal@@); animation: jarA 4.8s ease-in-out infinite alternate; }
+#jarYellow { left: 1570px; top: 200px; width: 44px; height: 50px; background-image: url(@@jarYellow@@); animation: jarB 5.6s ease-in-out infinite alternate; }
+#jarTomato { left: 1630px; top: 176px; width: 56px; height: 74px; background-image: url(@@jarTomato@@); animation: jarC 6.2s ease-in-out infinite alternate; }
+#jarDark { left: 1706px; top: 196px; width: 48px; height: 54px; background-image: url(@@jarDark@@); animation: jarD 5.1s ease-in-out infinite alternate; }
+@keyframes jarA { from { transform: translateY(-3px); } to { transform: translateY(4px); } }
+@keyframes jarB { from { transform: translateY(2px); } to { transform: translateY(-4px); } }
+@keyframes jarC { from { transform: translateY(-4px); } to { transform: translateY(5px); } }
+@keyframes jarD { from { transform: translateY(3px); } to { transform: translateY(-3px); } }
+
+#target { left: 1380px; top: 470px; width: 300px; height: 330px; transform-origin: 150px 165px; }
+#ring { left: 20px; top: 0; width: 260px; height: 260px; background-image: url(@@ring@@); }
+#bowlWrap { left: 0; top: 30px; width: 300px; height: 300px; transform-origin: 150px 150px; }
+#bowl { left: 0; top: 0; width: 300px; height: 300px; background-image: url(@@bowl@@); }
+#flash { left: 102px; top: 82px; width: 96px; height: 96px; background-image: url(@@star@@); opacity: 0; }
+#trail { left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+
+#guide { left: 680px; top: 320px; width: 800px; height: 440px; background-image: url(@@trajectory@@); transform-origin: 20px 400px; }
+#hintHand { left: 780px; top: 780px; width: 100px; height: 100px; background-image: url(@@hand@@); opacity: 0; }
+#hintArrow { left: 830px; top: 735px; width: 80px; height: 80px; background-image: url(@@arrow@@); opacity: 0; }
+#hintText { left: 672px; top: 885px; width: 340px; height: 40px; color: #b23a29; font-size: 24px; line-height: 40px; text-align: center; opacity: 0; }
+
+#chef { left: 300px; top: 400px; width: 440px; height: 440px; background-image: url(@@chef@@); transform-origin: 220px 220px; }
+#dumpling { left: 690px; top: 690px; width: 90px; height: 90px; background-image: url(@@dumpling@@); transform-origin: 50% 50%; }
+
+.attract #chef { animation: chefSway 3.5s ease-in-out infinite; }
+.attract #target { animation: bowlSway 4.1s ease-in-out infinite; }
+.attract #guide { animation: guideSway 2.9s ease-in-out infinite; }
+@keyframes chefSway { 0%,100% { transform: translate(10px,4px) rotate(2deg); } 50% { transform: translate(-10px,-4px) rotate(-2deg); } }
+@keyframes bowlSway { 0%,100% { transform: translate(12px,6px) scale(1.025); } 50% { transform: translate(-12px,-6px) scale(.975); } }
+@keyframes guideSway { 0%,100% { transform: rotate(2.3deg) scale(1.025); opacity: .85; } 50% { transform: rotate(-2.3deg) scale(.975); opacity: .72; } }
+#hintHand.pulse { animation: handPulse 1s ease-in-out infinite; }
+@keyframes handPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+#scoreBg { left: 160px; top: 120px; width: 300px; height: 100px; background-image: url(@@scoreBg@@); }
+#scoreStar { left: 184px; top: 146px; width: 48px; height: 48px; background-image: url(@@scoreStar@@); }
+#scoreValue { left: 255px; top: 139px; width: 185px; height: 64px; color: #222; font-size: 40px; font-weight: 700; line-height: 64px; }
+#timerBg { left: 1520px; top: 120px; width: 240px; height: 100px; background-image: url(@@timerBg@@); }
+#timerValue { left: 1615px; top: 138px; width: 133px; height: 66px; color: #222; font-size: 44px; font-weight: 700; line-height: 66px; }
+#comboBg { left: 930px; top: 220px; width: 220px; height: 84px; background-image: url(@@comboBg@@); }
+#comboText { left: 930px; top: 230px; width: 220px; height: 64px; color: #fff; font-size: 32px; font-weight: 700; line-height: 64px; text-align: center; }
+#stars { left: 930px; top: 324px; width: 220px; height: 64px; }
+#stars .star { top: 0; width: 64px; height: 64px; background-image: url(@@star@@); opacity: .22; transition: opacity .15s linear; }
+#stars .star.on { opacity: 1; }
+#stars .star:nth-child(1) { left: 0; }
+#stars .star:nth-child(2) { left: 78px; }
+#stars .star:nth-child(3) { left: 156px; }
+
+#mute { left: 1410px; top: 120px; width: 90px; height: 90px; }
+#muteBtn { left: 0; top: 0; width: 90px; height: 90px; border: 0; border-radius: 8px; background: rgba(255,255,255,.92); color: #e5533d; font-size: 40px; line-height: 1; cursor: pointer; }
+#cta { left: 1280px; top: 840px; width: 520px; height: 120px; }
+#ctaBg { left: 0; top: 0; width: 520px; height: 120px; background-image: url(@@ctaBg@@); }
+#ctaText { left: 0; top: 17px; width: 520px; height: 86px; color: #fff; font-size: 44px; font-weight: 700; line-height: 86px; text-align: center; }
+#cta.pulse { animation: ctaPulse 2.6s ease-in-out infinite; }
+@keyframes ctaPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.018); } }
+.pressable { cursor: pointer; }
+
+#endcard { left: 0; top: 0; width: 1920px; height: 1080px; display: none; background: #174F55; }
+#endcard.show { display: block; }
+#ecBg { left: 0; top: 0; width: 1920px; height: 1080px; background-image: url(@@endcardBg@@); animation: ecBreathe 4.4s ease-in-out infinite; }
+@keyframes ecBreathe { 0%,100% { opacity: 1; } 50% { opacity: .94; } }
+.ecDecor { width: 400px; height: 400px; background-image: url(@@endcardDecor@@); animation: decorFloat 5.5s ease-in-out infinite alternate; }
+#ecDecL { left: -30px; top: 100px; }
+#ecDecR { left: 1550px; top: 570px; animation-duration: 6.4s; animation-delay: -2s; }
+@keyframes decorFloat { from { transform: translate(-18px,12px) rotate(-4deg); } to { transform: translate(18px,-12px) rotate(4deg); } }
+#ecPanel { left: 360px; top: 350px; width: 1200px; height: 380px; background: rgba(34,34,34,.9); }
+#ecIcon { left: 450px; top: 440px; width: 200px; height: 200px; background: #e5533d; }
+#ecIconChef { left: 460px; top: 450px; width: 180px; height: 180px; background-image: url(@@chef@@); }
+#ecTitle { left: 700px; top: 438px; width: 500px; height: 72px; color: #fff; font-size: 48px; font-weight: 700; line-height: 72px; }
+#ecSub { left: 700px; top: 515px; width: 500px; height: 43px; color: #f2d9b8; font-size: 26px; line-height: 43px; }
+#ecInstall { left: 970px; top: 570px; width: 520px; height: 120px; animation: ctaPulse 2.6s ease-in-out infinite; }
+#ecInstallBg { left: 0; top: 0; width: 520px; height: 120px; background-image: url(@@ctaBg@@); }
+#ecInstallText { left: 0; top: 17px; width: 520px; height: 86px; color: #fff; font-size: 44px; font-weight: 700; line-height: 86px; text-align: center; }
+#ecMore { left: 700px; top: 580px; width: 240px; height: 65px; }
+#ecMoreBg { left: 0; top: 0; width: 240px; height: 65px; background-image: url(@@secondaryBg@@); }
+#ecMoreText { left: 0; top: 6px; width: 240px; height: 53px; color: #fff; font-size: 22px; font-weight: 700; line-height: 53px; text-align: center; }
+#ecContent { left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 960px 540px; }
+#ecIntro { left: 0; top: 0; width: 1920px; height: 1080px; }
+
+#rotate { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: clamp(16px, 6vmin, 40px); background: #174F55; color: #FFF3E0; font-size: clamp(15px, 5.2vmin, 34px); font-weight: 700; letter-spacing: .02em; text-align: center; z-index: 10; }
+body.portrait #rotate { display: flex; }
+#rotate svg { width: clamp(64px, 22vmin, 160px); height: clamp(64px, 22vmin, 160px); animation: rotateHint 3s ease-in-out infinite; }
+@keyframes rotateHint { 0%, 22% { transform: rotate(0deg); } 62%, 100% { transform: rotate(-90deg); } }
+</style>
+</head>
+<body>
+<div id="rotate">
+  <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true">
+    <rect x="33" y="9" width="34" height="82" rx="8"/>
+    <circle cx="50" cy="80" r="4" fill="currentColor" stroke="none"/>
+  </svg>
+  <div id="rotateText"></div>
+</div>
+<div id="safe">
+  <div id="stage" class="attract">
+    <div id="wall" class="bg"></div>
+    <div id="floor" class="bg"></div>
+    <div id="steamL" class="bg"></div>
+    <div id="steamR" class="bg"></div>
+    <div id="shelf" class="bg"></div>
+    <div id="jarTeal" class="bg"></div>
+    <div id="jarYellow" class="bg"></div>
+    <div id="jarTomato" class="bg"></div>
+    <div id="jarDark" class="bg"></div>
+
+    <div id="target">
+      <div id="ring" class="bg"></div>
+      <div id="bowlWrap"><div id="bowl" class="bg"></div></div>
+      <div id="flash" class="bg"></div>
+    </div>
+
+    <div id="guide" class="bg"></div>
+    <canvas id="trail" width="1920" height="1080"></canvas>
+    <div id="hintHand" class="bg"></div>
+    <div id="hintArrow" class="bg"></div>
+    <div id="hintText"></div>
+
+    <div id="chef" class="bg"></div>
+    <div id="dumpling" class="bg"></div>
+
+    <div id="scoreBg" class="bg"></div>
+    <div id="scoreStar" class="bg"></div>
+    <div id="scoreValue">0</div>
+    <div id="timerBg" class="bg"></div>
+    <div id="timerValue">0:20</div>
+    <div id="comboBg" class="bg"></div>
+    <div id="comboText"></div>
+    <div id="stars"><div class="star bg"></div><div class="star bg"></div><div class="star bg"></div></div>
+
+    <div id="mute"><button id="muteBtn" type="button" aria-label="Sound">♪</button></div>
+    <div id="cta" class="pulse">
+      <div id="ctaBg" class="bg"></div>
+      <div id="ctaText"></div>
+    </div>
+
+    <div id="endcard">
+      <div id="ecIntro">
+        <div id="ecBg" class="bg"></div>
+        <div id="ecDecL" class="ecDecor"></div>
+        <div id="ecDecR" class="ecDecor"></div>
+      </div>
+      <div id="ecContent">
+        <div id="ecPanel"></div>
+        <div id="ecIcon"></div>
+        <div id="ecIconChef" class="bg"></div>
+        <div id="ecTitle">Sling Chef</div>
+        <div id="ecSub"></div>
+        <div id="ecInstall" class="pressable">
+          <div id="ecInstallBg" class="bg"></div>
+          <div id="ecInstallText"></div>
+        </div>
+        <div id="ecMore" class="pressable">
+          <div id="ecMoreBg" class="bg"></div>
+          <div id="ecMoreText"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  "use strict";
+
+  // Client fills the real CTA URL with the click macro before delivery.
+  const STORE_URL = "https://example.com/sling-chef";
+
+  const DESIGN_W = 1920;
+  const DESIGN_H = 1080;
+  const GRAVITY = 1274;
+  const POWER = 3.6;
+  const MIN_PULL = 80;
+  const MAX_PULL = 420;
+  const BALL_R = 38;
+  const BOUNCE = 0.85;
+  const DAMPING = 0.1;
+  const GAME_DURATION = 20;
+  const MIN_ENDCARD = 15;
+  const IDLE_ENDCARD = 25;
+  const HINT_DELAY = 3;
+  const CHEF_CENTER = { x: 520, y: 620 };
+  const CHEF_RADIUS = 260;
+  const LAUNCHER_HOME = { x: 300, y: 400 };
+  const BALL_OFFSET = { x: 435, y: 335 };
+  const ZIEL = [
+    { x: 1380, y: 470 },
+    { x: 1470, y: 370 },
+    { x: 1300, y: 430 }
+  ];
+  // Shapes in the Godot scene are centred on their node, so store the top-left corner here.
+  const ZONE = { x: 68, y: 153, w: 164, h: 82 };
+  const RIMS = [
+    { x: 42, y: 161, w: 26, h: 69 },
+    { x: 232, y: 160.5, w: 26, h: 69 },
+    { x: 35, y: 225, w: 230, h: 20 }
+  ];
+
+  const TEXT = {
+    en: { hint: "Swipe back and release", combo: "COMBO \u00d7%d", cta: "INSTALL", sub: "Free to play", more: "MORE GAMES", rotate: "Rotate your phone" },
+    ru: { hint: "Потяни назад и отпусти", combo: "КОМБО \u00d7%d", cta: "УСТАНОВИТЬ", sub: "Бесплатно", more: "БОЛЬШЕ ИГР", rotate: "Поверни телефон" },
+    pt: { hint: "Puxe e solte", combo: "COMBO \u00d7%d", cta: "INSTALAR", sub: "Grátis", more: "MAIS JOGOS", rotate: "Gire o telefone" }
+  };
+
+  const AUDIO_SRC = {
+    pull: "@@pull@@",
+    launch: "@@launch@@",
+    hit: "@@hit@@",
+    miss: "@@miss@@",
+    combo: "@@combo@@",
+    endcard: "@@endcard@@"
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const stage = $("stage");
+  const safe = $("safe");
+  const trail = $("trail");
+  const ctx2d = trail.getContext("2d");
+  const els = {
+    target: $("target"),
+    bowl: $("bowlWrap"),
+    flash: $("flash"),
+    guide: $("guide"),
+    hand: $("hintHand"),
+    arrow: $("hintArrow"),
+    hint: $("hintText"),
+    chef: $("chef"),
+    dumpling: $("dumpling"),
+    score: $("scoreValue"),
+    timer: $("timerValue"),
+    combo: $("comboText"),
+    stars: [...document.querySelectorAll("#stars .star")],
+    mute: $("muteBtn"),
+    ctaText: $("ctaText"),
+    endcard: $("endcard"),
+    ecSub: $("ecSub"),
+    ecInstallText: $("ecInstallText"),
+    ecMoreText: $("ecMoreText"),
+    ecContent: $("ecContent"),
+    rotateText: $("rotateText")
+  };
+
+  const state = {
+    lang: "en",
+    attract: true,
+    started: false,
+    dragging: false,
+    flying: false,
+    finished: false,
+    paused: false,
+    hidden: false,
+    inactive: false,
+    portrait: false,
+    dragStart: { x: 0, y: 0 },
+    pull: { x: 0, y: 0 },
+    launcher: { x: LAUNCHER_HOME.x, y: LAUNCHER_HOME.y },
+    ball: { x: 735, y: 735, vx: 0, vy: 0, spin: 0, angle: 0 },
+    hits: 0,
+    misses: 0,
+    streak: 0,
+    score: 0,
+    targetIndex: 0,
+    elapsed: 0,
+    idle: 0,
+    clock: 0,
+    swapAt: 0,
+    lastTimer: "",
+    finishedAt: 0
+  };
+
+  let scale = 1;
+  let bounds = { left: 0, top: 0 };
+
+  function resize() {
+    const w = safe.clientWidth;
+    const h = safe.clientHeight;
+    scale = Math.min(w / DESIGN_W, h / DESIGN_H);
+    bounds.left = (w - DESIGN_W * scale) / 2;
+    bounds.top = (h - DESIGN_H * scale) / 2;
+    stage.style.transform = `translate(${Math.round(bounds.left)}px, ${Math.round(bounds.top)}px) scale(${scale})`;
+    state.portrait = h > w;
+    document.body.classList.toggle("portrait", state.portrait);
+    if (state.portrait && state.dragging) {
+      state.dragging = false;
+      state.pull = { x: 0, y: 0 };
+      resetLauncher();
+      clearTrail();
+      els.guide.style.display = "";
+    }
+    syncPause();
+  }
+  addEventListener("resize", resize, { passive: true });
+  addEventListener("orientationchange", resize, { passive: true });
+
+  function toDesign(clientX, clientY) {
+    const rect = stage.getBoundingClientRect();
+    return {
+      x: (clientX - rect.left) / (rect.width / DESIGN_W),
+      y: (clientY - rect.top) / (rect.height / DESIGN_H)
+    };
+  }
+
+  function inRect(p, left, top, width, height) {
+    return p.x >= left && p.x <= left + width && p.y >= top && p.y <= top + height;
+  }
+
+  // ---------- audio ----------
+  let audioCtx = null;
+  let master = null;
+  const buffers = {};
+  let muted = false;
+
+  function initAudio() {
+    if (audioCtx) return;
+    const Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) return;
+    audioCtx = new Ctor();
+    master = audioCtx.createGain();
+    master.gain.value = muted ? 0 : 0.55;
+    master.connect(audioCtx.destination);
+    Object.keys(AUDIO_SRC).forEach((name) => {
+      const raw = AUDIO_SRC[name];
+      const base64 = raw.slice(raw.indexOf(",") + 1);
+      const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+      audioCtx.decodeAudioData(bytes.buffer, (buffer) => { buffers[name] = buffer; });
+    });
+  }
+
+  function sfx(name) {
+    if (!audioCtx || muted || !buffers[name]) return;
+    const src = audioCtx.createBufferSource();
+    src.buffer = buffers[name];
+    src.connect(master);
+    src.start();
+  }
+
+  function resumeAudio() {
+    initAudio();
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+
+  // One place decides whether the game is allowed to advance.
+  function syncPause() {
+    state.paused = state.hidden || state.inactive || state.portrait;
+    if (!audioCtx) return;
+    if (state.paused) {
+      if (audioCtx.state === "running") audioCtx.suspend();
+    } else if (audioCtx.state === "suspended" && !muted) {
+      audioCtx.resume();
+    }
+  }
+
+  // ---------- store ----------
+  function openStore() {
+    if (!STORE_URL) {
+      console.warn("store_url is empty: CTA does nothing in this build.");
+      return;
+    }
+    if (window.mraid && typeof window.mraid.open === "function") {
+      window.mraid.open(STORE_URL);
+      return;
+    }
+    window.open(STORE_URL, "_blank");
+  }
+
+  // ---------- locale ----------
+  function applyLanguage() {
+    const lang = (navigator.language || navigator.userLanguage || "en").toLowerCase();
+    state.lang = lang.indexOf("ru") === 0 ? "ru" : lang.indexOf("pt") === 0 ? "pt" : "en";
+    const text = TEXT[state.lang];
+    els.hint.textContent = text.hint;
+    els.ctaText.textContent = text.cta;
+    els.ecInstallText.textContent = text.cta;
+    els.ecSub.textContent = text.sub;
+    els.ecMoreText.textContent = text.more;
+    els.rotateText.textContent = text.rotate;
+    updateHud();
+  }
+
+  // ---------- hud ----------
+  function updateHud() {
+    els.score.textContent = String(state.score);
+    els.combo.textContent = TEXT[state.lang].combo.replace("%d", Math.max(1, state.streak));
+    els.stars.forEach((star, index) => star.classList.toggle("on", state.streak > index));
+  }
+
+  function updateTimer() {
+    const left = Math.max(0, Math.ceil(GAME_DURATION - state.elapsed));
+    const label = `0:${String(left).padStart(2, "0")}`;
+    if (label !== state.lastTimer) {
+      state.lastTimer = label;
+      els.timer.textContent = label;
+    }
+  }
+
+  // ---------- motion ----------
+  function parkBall(visible) {
+    state.ball.x = state.launcher.x + BALL_OFFSET.x;
+    state.ball.y = state.launcher.y + BALL_OFFSET.y;
+    state.ball.vx = 0;
+    state.ball.vy = 0;
+    state.ball.angle = 0;
+    state.flying = false;
+    placeBall();
+    els.dumpling.style.display = visible ? "block" : "none";
+  }
+
+  function placeBall() {
+    els.dumpling.style.left = `${state.ball.x - 45}px`;
+    els.dumpling.style.top = `${state.ball.y - 45}px`;
+    els.dumpling.style.transform = `rotate(${state.ball.angle}rad)`;
+  }
+
+  function moveLauncher(x, y) {
+    state.launcher.x = x;
+    state.launcher.y = y;
+    els.chef.style.left = `${x}px`;
+    els.chef.style.top = `${y}px`;
+  }
+
+  function resetLauncher() {
+    moveLauncher(LAUNCHER_HOME.x, LAUNCHER_HOME.y);
+    parkBall(true);
+  }
+
+  function beginDrag(point) {
+    state.attract = false;
+    state.started = true;
+    stage.classList.remove("attract");
+    hideHint();
+    state.dragging = true;
+    state.dragStart = { x: point.x, y: point.y };
+    state.pull = { x: 0, y: 0 };
+    sfx("pull");
+    els.guide.style.display = "none";
+    applyPull(point.x, point.y);
+  }
+
+  function applyPull(px, py) {
+    let dx = state.dragStart.x - px;
+    let dy = state.dragStart.y - py;
+    const len = Math.hypot(dx, dy);
+    if (len > MAX_PULL) {
+      dx = (dx / len) * MAX_PULL;
+      dy = (dy / len) * MAX_PULL;
+    }
+    if (dx < 0) dx = 0;
+    state.pull = { x: dx, y: dy };
+    moveLauncher(LAUNCHER_HOME.x - dx * 0.18, LAUNCHER_HOME.y - dy * 0.18);
+    parkBall(true);
+    drawTrail();
+  }
+
+  function releaseDrag() {
+    state.dragging = false;
+    clearTrail();
+    if (!state.started || Math.hypot(state.pull.x, state.pull.y) < MIN_PULL || state.pull.x < 40) {
+      els.guide.style.display = "";
+      resetLauncher();
+      return;
+    }
+    state.flying = true;
+    state.ball.x = state.launcher.x + BALL_OFFSET.x;
+    state.ball.y = state.launcher.y + BALL_OFFSET.y;
+    moveLauncher(LAUNCHER_HOME.x, LAUNCHER_HOME.y);
+    state.ball.vx = state.pull.x * POWER;
+    state.ball.vy = state.pull.y * POWER;
+    state.ball.spin = 8;
+    placeBall();
+    els.dumpling.style.display = "block";
+    sfx("launch");
+  }
+
+  function drawTrail() {
+    const points = 16;
+    const step = 0.05;
+    let x = state.ball.x;
+    let y = state.ball.y;
+    let vx = state.pull.x * POWER;
+    let vy = state.pull.y * POWER;
+    ctx2d.clearRect(0, 0, DESIGN_W, DESIGN_H);
+    ctx2d.beginPath();
+    ctx2d.moveTo(x, y);
+    for (let i = 0; i < points; i++) {
+      x += vx * step;
+      y += vy * step;
+      vy += GRAVITY * step;
+      ctx2d.lineTo(x, y);
+    }
+    ctx2d.strokeStyle = "rgba(229,83,61,.85)";
+    ctx2d.lineWidth = 8;
+    ctx2d.lineCap = "round";
+    ctx2d.stroke();
+  }
+
+  function clearTrail() {
+    ctx2d.clearRect(0, 0, DESIGN_W, DESIGN_H);
+  }
+
+  // ---------- physics ----------
+  function circleRect(cx, cy, r, rect) {
+    const nx = Math.max(rect.x, Math.min(cx, rect.x + rect.w));
+    const ny = Math.max(rect.y, Math.min(cy, rect.y + rect.h));
+    const dx = cx - nx;
+    const dy = cy - ny;
+    return { d: Math.hypot(dx, dy), nx, ny, dx, dy };
+  }
+
+  function overlapsZone(cx, cy, rect) {
+    return circleRect(cx, cy, BALL_R, rect).d < BALL_R;
+  }
+
+  function resolveBounce(rect) {
+    const ball = state.ball;
+    const hit = circleRect(ball.x, ball.y, BALL_R, rect);
+    if (hit.d >= BALL_R) return;
+    let ux;
+    let uy;
+    if (hit.d > 0.001) {
+      ux = hit.dx / hit.d;
+      uy = hit.dy / hit.d;
+      ball.x = hit.nx + ux * BALL_R;
+      ball.y = hit.ny + uy * BALL_R;
+    } else {
+      const left = Math.abs(ball.x - rect.x);
+      const right = Math.abs(rect.x + rect.w - ball.x);
+      const top = Math.abs(ball.y - rect.y);
+      const bottom = Math.abs(rect.y + rect.h - ball.y);
+      const min = Math.min(left, right, top, bottom);
+      ux = min === left ? -1 : min === right ? 1 : 0;
+      uy = min === top ? -1 : min === bottom ? 1 : 0;
+    }
+    const vn = ball.vx * ux + ball.vy * uy;
+    if (vn < 0) {
+      ball.vx -= (1 + BOUNCE) * vn * ux;
+      ball.vy -= (1 + BOUNCE) * vn * uy;
+    }
+  }
+
+  function stepBall(dt) {
+    const ball = state.ball;
+    ball.vy += GRAVITY * dt;
+    const damp = 1 / (1 + DAMPING * dt);
+    ball.vx *= damp;
+    ball.vy *= damp;
+    ball.x += ball.vx * dt;
+    ball.y += ball.vy * dt;
+    ball.angle += ball.spin * dt;
+
+    const target = ZIEL[state.targetIndex];
+    const zone = { x: target.x + ZONE.x, y: target.y + ZONE.y, w: ZONE.w, h: ZONE.h };
+    if (overlapsZone(ball.x, ball.y, zone)) {
+      registerHit();
+      return;
+    }
+    for (const rim of RIMS) {
+      resolveBounce({ x: target.x + rim.x, y: target.y + rim.y, w: rim.w, h: rim.h });
+    }
+    if (ball.x < -100 || ball.x > 2020 || ball.y > 1180) registerMiss();
+  }
+
+  function registerHit() {
+    state.flying = false;
+    state.hits += 1;
+    state.streak += 1;
+    state.score += state.streak * 100;
+    parkBall(false);
+    updateHud();
+    sfx("hit");
+    if (state.streak >= 2) sfx("combo");
+    feedbackHit();
+    if (state.hits < ZIEL.length) {
+      state.targetIndex = state.hits;
+      state.swapAt = state.clock + 0.5;
+    }
+  }
+
+  function registerMiss() {
+    state.flying = false;
+    state.misses += 1;
+    state.streak = 0;
+    updateHud();
+    sfx("miss");
+    parkBall(true);
+    els.guide.style.display = "";
+  }
+
+  function feedbackHit() {
+    els.flash.animate(
+      [{ opacity: 0.9, transform: "scale(1)" }, { opacity: 0, transform: "scale(1.8)" }],
+      { duration: 240, easing: "ease-out" }
+    );
+    els.bowl.animate(
+      [{ transform: "scale(1.15)" }, { transform: "scale(1)" }],
+      { duration: 200, easing: "ease-out" }
+    );
+    const star = els.stars[Math.min(state.streak, 3) - 1];
+    if (star) {
+      star.animate(
+        [{ transform: "scale(1.25)" }, { transform: "scale(1)" }],
+        { duration: 240, easing: "ease-out" }
+      );
+    }
+  }
+
+  function moveTarget() {
+    const pos = ZIEL[state.targetIndex];
+    els.target.style.left = `${pos.x}px`;
+    els.target.style.top = `${pos.y}px`;
+    parkBall(true);
+  }
+
+  // ---------- hint ----------
+  function showHint() {
+    els.hand.style.opacity = "1";
+    els.arrow.style.opacity = "0.85";
+    els.hint.style.opacity = "1";
+    els.hand.classList.add("pulse");
+  }
+
+  function hideHint() {
+    els.hand.style.opacity = "0";
+    els.arrow.style.opacity = "0";
+    els.hint.style.opacity = "0";
+    els.hand.classList.remove("pulse");
+  }
+
+  // ---------- end card ----------
+  function showEndCard() {
+    if (state.finished) return;
+    state.finished = true;
+    state.dragging = false;
+    state.flying = false;
+    state.paused = false;
+    els.endcard.classList.add("show");
+    els.guide.style.display = "none";
+    clearTrail();
+    els.dumpling.style.display = "none";
+    $("cta").style.display = "none";
+    hideHint();
+    sfx("endcard");
+    els.ecContent.animate(
+      [
+        { opacity: 0, transform: "translateY(32px) scale(.82)" },
+        { opacity: 1, transform: "translateY(0) scale(1)" }
+      ],
+      { duration: 420, easing: "cubic-bezier(.2,1.3,.35,1)", fill: "both" }
+    );
+    $("ecIntro").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: "both" });
+  }
+
+  // ---------- input ----------
+  let pointerId = null;
+
+  function onDown(event) {
+    if (state.paused) return;
+    if (state.finished) {
+      const p = toDesign(event.clientX, event.clientY);
+      if (inRect(p, 970, 570, 520, 120) || inRect(p, 700, 580, 240, 65)) openStore();
+      return;
+    }
+    resumeAudio();
+    const p = toDesign(event.clientX, event.clientY);
+    if (inRect(p, 1410, 120, 90, 90)) {
+      toggleMute();
+      return;
+    }
+    if (inRect(p, 1280, 840, 520, 120)) {
+      openStore();
+      return;
+    }
+    if (state.dragging || state.flying) return;
+    if (Math.hypot(p.x - CHEF_CENTER.x, p.y - CHEF_CENTER.y) > CHEF_RADIUS) return;
+    pointerId = event.pointerId;
+    beginDrag(p);
+  }
+
+  function onMove(event) {
+    if (!state.dragging || event.pointerId !== pointerId) return;
+    const p = toDesign(event.clientX, event.clientY);
+    applyPull(p.x, p.y);
+  }
+
+  function onUp(event) {
+    if (!state.dragging || (pointerId !== null && event.pointerId !== pointerId)) return;
+    pointerId = null;
+    releaseDrag();
+  }
+
+  function toggleMute() {
+    muted = !muted;
+    els.mute.textContent = muted ? "\u00d7" : "\u266a";
+    if (master) master.gain.value = muted ? 0 : 0.55;
+    if (muted && audioCtx && audioCtx.state === "running") {
+      // buffers keep playing out; gain is zero so nothing is heard
+    }
+  }
+
+  addEventListener("pointerdown", onDown, { passive: true });
+  addEventListener("pointermove", onMove, { passive: true });
+  addEventListener("pointerup", onUp, { passive: true });
+  addEventListener("pointercancel", onUp, { passive: true });
+  addEventListener("contextmenu", (e) => e.preventDefault());
+
+  document.addEventListener("visibilitychange", () => {
+    state.hidden = document.hidden;
+    syncPause();
+  });
+
+  // ---------- loop ----------
+  let last = performance.now();
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (!state.paused && !state.finished) {
+      state.clock += dt;
+      if (state.attract) {
+        state.idle += dt;
+        if (state.idle >= HINT_DELAY) showHint();
+      }
+      if (state.started) {
+        state.elapsed += dt;
+        updateTimer();
+        const roundOver = state.elapsed >= GAME_DURATION;
+        const outOfThrows = (state.hits >= ZIEL.length || state.misses >= 3) && state.elapsed >= MIN_ENDCARD;
+        if ((roundOver || outOfThrows) && !state.dragging && !state.flying) showEndCard();
+      } else if (state.clock >= IDLE_ENDCARD) {
+        showEndCard();
+      }
+      if (state.swapAt && state.clock >= state.swapAt) {
+        state.swapAt = 0;
+        moveTarget();
+      }
+      if (state.flying) stepBall(dt);
+    }
+    if (state.flying) placeBall();
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- boot ----------
+  resize();
+  applyLanguage();
+  moveTarget();
+  resetLauncher();
+  initAudio();
+  requestAnimationFrame(frame);
+
+  if (window.mraid) {
+    window.mraid.addEventListener("stateChange", (value) => {
+      state.inactive = value !== "default";
+      syncPause();
+    });
+  }
+})();
+</script>
+</body>
+</html>
